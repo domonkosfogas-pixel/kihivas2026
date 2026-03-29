@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Szent András Kihívás - 2026</title>
+    <style>
+        :root {
+            --bg-color: #fdfaf5;
+            --header-brown: #5d4037;
+            --accent-tan: #d7ccc8;
+            --text-color: #3e2723;
+            --border-color: #bcaaa4;
+            --white: #ffffff;
+        }
+
+        body { font-family: 'Segoe UI', serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px; }
+        .container { max-width: 98vw; margin: 0 auto; }
+        h1 { text-align: center; color: var(--header-brown); text-transform: uppercase; }
+        
+        .table-wrapper { overflow-x: auto; background: var(--white); border: 2px solid var(--border-color); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        table { border-collapse: collapse; width: 100%; min-width: 2800px; }
+        th, td { border: 1px solid var(--border-color); padding: 8px; text-align: center; }
+
+        .task-header {
+            background-color: var(--accent-tan); font-weight: bold; text-align: left;
+            position: sticky; left: 0; z-index: 2; min-width: 200px;
+        }
+
+        thead th { background-color: var(--header-brown); color: var(--white); position: sticky; top: 0; z-index: 3; }
+        .category-row { background-color: var(--header-brown); color: var(--white); font-weight: bold; }
+        .week-boundary { border-right: 4px solid var(--header-brown) !important; }
+        
+        input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; accent-color: var(--header-brown); }
+        select { background-color: var(--accent-tan); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 4px; font-weight: bold; padding: 2px; }
+        
+        /* 🙏 Emoji stílusa */
+        .blessing-display { font-size: 1.4rem; display: none; }
+        .day-complete .blessing-display { display: inline-block; animation: popIn 0.3s ease-out; }
+        @keyframes popIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+
+        tr:nth-child(even):not(.category-row) { background-color: #f5f0eb; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Szent András Kihívás - 2026</h1>
+    <div class="table-wrapper">
+        <table id="challengeTable">
+            <thead><tr id="date-header"><th class="task-header">Feladat / Nap</th></tr></thead>
+            <tbody>
+                <tr class="category-row"><td class="task-header" style="color:white">Napi feladatok</td></tr>
+                <tr class="daily-task" data-name="elmelkedes"><td class="task-header">Elmélkedés</td></tr>
+                <tr class="daily-task" data-name="ima"><td class="task-header">Ima</td></tr>
+                <tr class="daily-task" data-name="lelki"><td class="task-header">Lelki</td></tr>
+                <tr class="daily-task" data-name="karitativ"><td class="task-header">Karitatív-társas</td></tr>
+                <tr class="daily-task" data-name="teremtesvedelem"><td class="task-header">Teremtésvédelmi</td></tr>
+                <tr class="daily-task" data-name="alkoholmentes"><td class="task-header">Alkoholmentesség</td></tr>
+                <tr class="daily-task" data-name="husmentes"><td class="task-header">Húsmentes nap</td></tr>
+                <tr class="blessing-row" data-name="hála-ima"><td class="task-header">🙏</td></tr>
+                
+                <tr class="category-row"><td class="task-header" style="color:white">Heti feladatok</td></tr>
+                <tr class="weekly-task" data-name="hidegzuhany"><td class="task-header">Hidegzuhany</td></tr>
+                <tr class="weekly-task" data-name="digitalis-bojt"><td class="task-header">digitális böjt</td></tr>
+                <tr class="weekly-task" data-name="kozos-ima"><td class="task-header">Közös imaalkalom</td></tr>
+                <tr class="weekly-task" data-name="edzes"><td class="task-header">3 edzés</td></tr>
+                <tr class="weekly-task" data-name="hivas"><td class="task-header">1 hívás</td></tr>
+                <tr class="weekly-task" data-name="extra"><td class="task-header">Extra challenge</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const startDate = new Date(2026, 1, 16); 
+    const headerRow = document.getElementById('date-header');
+    const rows = document.querySelectorAll('#challengeTable tbody tr:not(.category-row)');
+
+    for (let i = 0; i < 40; i++) {
+        let current = new Date(startDate);
+        current.setDate(startDate.getDate() + i);
+        const isSunday = current.getDay() === 0;
+        const dayOfWeek = current.getDay(); // 1: Hétfő, 0: Vasárnap
+        const weekNum = Math.floor(i / 7) + 1;
+        let dateStr = (current.getMonth() + 1) + "." + current.getDate() + ".";
+
+        let th = document.createElement('th');
+        th.innerText = dateStr;
+        if (isSunday) th.classList.add('week-boundary');
+        headerRow.appendChild(th);
+
+        rows.forEach((row) => {
+            const taskName = row.getAttribute('data-name');
+            const storageId = `2026-${taskName}-day${i}`;
+            const isSpecialWeekly = (taskName === 'hidegzuhany' || taskName === 'digitalis-bojt' || taskName === 'hivas');
+
+            // 1. ÖSSZEVONT HETI FELADATOK
+            if (isSpecialWeekly) {
+                if (dayOfWeek === 1) {
+                    let td = document.createElement('td');
+                    let cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.id = storageId;
+                    cb.checked = localStorage.getItem(storageId) === 'true';
+                    cb.onchange = () => localStorage.setItem(storageId, cb.checked);
+                    td.appendChild(cb);
+                    row.appendChild(td);
+                } else if (dayOfWeek === 2) {
+                    let td = document.createElement('td');
+                    td.colSpan = 6;
+                    td.classList.add('week-boundary');
+                    let sel = document.createElement('select');
+                    sel.id = `2026-${taskName}-week-${weekNum}`;
+                    sel.innerHTML = `<option value="">Heti haladás</option>` + [1,2,3,4,5,6].map(n => `<option value="+${n}">+${n} nap</option>`).join('');
+                    sel.value = localStorage.getItem(sel.id) || "";
+                    sel.onchange = () => localStorage.setItem(sel.id, sel.value);
+                    td.appendChild(sel);
+                    row.appendChild(td);
+                }
+            } 
+            // 2. EXTRA CHALLENGE (Páros hetek)
+            else if (taskName === 'extra') {
+                const challenges = { 2: "Duplabandi", 4: "Éhesbandi", 6: "Triplabandi" };
+                if (challenges[weekNum]) {
+                    if (dayOfWeek === 1) {
+                        let td = document.createElement('td');
+                        td.colSpan = 3;
+                        td.style.backgroundColor = "#efebe9";
+                        td.style.fontWeight = "bold";
+                        td.innerText = challenges[weekNum];
+                        row.appendChild(td);
+                    } else if (dayOfWeek === 4) {
+                        let td = document.createElement('td');
+                        td.colSpan = 4;
+                        td.classList.add('week-boundary');
+                        let cb = document.createElement('input');
+                        cb.type = 'checkbox';
+                        cb.id = `2026-extra-week-${weekNum}`;
+                        cb.checked = localStorage.getItem(cb.id) === 'true';
+                        cb.onchange = () => localStorage.setItem(cb.id, cb.checked);
+                        td.appendChild(cb);
+                        row.appendChild(td);
+                    }
+                } else if (dayOfWeek === 1) {
+                    let td = document.createElement('td');
+                    td.colSpan = 7;
+                    td.classList.add('week-boundary');
+                    td.innerHTML = "&nbsp;";
+                    row.appendChild(td);
+                }
+            }
+            // 3. 🙏 SPECIÁLIS SOR
+            else if (taskName === 'hála-ima') {
+                let td = document.createElement('td');
+                if (isSunday) td.classList.add('week-boundary');
+                let span = document.createElement('span');
+                span.className = 'blessing-display';
+                span.innerText = '🙏';
+                span.id = `blessing-icon-${i}`;
+                td.appendChild(span);
+                row.appendChild(td);
+            }
+            // 4. MINDEN MÁS (Napi + egyéb heti)
+            else {
+                let td = document.createElement('td');
+                if (isSunday) td.classList.add('week-boundary');
+                let cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.id = storageId;
+                cb.dataset.day = i;
+                cb.checked = localStorage.getItem(storageId) === 'true';
+                cb.onchange = () => {
+                    localStorage.setItem(storageId, cb.checked);
+                    if (row.classList.contains('daily-task')) updateBlessing(i);
+                };
+                td.appendChild(cb);
+                row.appendChild(td);
+            }
+        });
+        updateBlessing(i);
+    }
+
+    function updateBlessing(dayIndex) {
+        const dailyChecks = document.querySelectorAll(`.daily-task input[data-day="${dayIndex}"]`);
+        const blessingIcon = document.getElementById(`blessing-icon-${dayIndex}`);
+        if (dailyChecks.length > 0 && blessingIcon) {
+            const allChecked = Array.from(dailyChecks).every(c => c.checked);
+            if (allChecked) {
+                blessingIcon.parentElement.classList.add('day-complete');
+            } else {
+                blessingIcon.parentElement.classList.remove('day-complete');
+            }
+        }
+    }
+</script>
+
+</body>
+
+</html>
